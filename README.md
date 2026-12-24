@@ -46,7 +46,7 @@ On Windows:
 
 This creates a self-contained runnable JAR at `target/apngdis.jar`.
 
-### Native Executable (requires GraalVM 21+)
+### Native Executable (requires GraalVM 25+)
 
 To compile a standalone native binary that does not require Java at runtime:
 

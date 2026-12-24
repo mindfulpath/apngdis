@@ -140,7 +140,6 @@
             <configuration>
               <imageName>apngdis</imageName>
               <mainClass>${main.class}</mainClass>
-              <fallback>false</fallback>
             </configuration>
           </plugin>
         </plugins>
