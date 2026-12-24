@@ -7,6 +7,8 @@ import ar.com.hjg.pngj.pixels.CompressorStreamParallelDeflater;
 import java.io.File;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * APNG Disassembler
@@ -43,29 +45,29 @@ public final class ApngDis {
         int numFrames = pngr.getApngNumFrames();
         int digits = (int) Math.log10(numFrames) + 1;
         String formatString = "%0" + digits + "d";
-        PngWriter[] dests = new PngWriter[numFrames];
-        for (int i = pngr.hasExtraStillImage() ? -1 : 0 ; i < numFrames; i++) {
-            System.out.println("extracting frame " + (i+1) + " of " + numFrames);
+        List<PngWriter> dests = new ArrayList<>();
+        for (int i = pngr.hasExtraStillImage() ? -1 : 0; i < numFrames; i++) {
+            System.out.println("extracting frame " + (i + 1) + " of " + numFrames);
             pngr.advanceToFrame(i);
-            File dest = new File(parent, prefix + String.format(formatString, i+1) + ".png");
+            File dest = new File(parent, prefix + String.format(formatString, i + 1) + ".png");
             PngWriter pngw = new PngWriter(dest, pngr.imgInfo, true);
             pngw.copyChunksFrom(pngr.getChunksList(), COPYPOLICY);
             pngw.getPixelsWriter().setDeflaterParallelExecutor(CompressorStreamParallelDeflater.getSharedThreadPool());
             for (int row = 0; row < pngr.imgInfo.rows; row++) {
                 pngw.writeRow(pngr.readRow(), row);
             }
-            dests[i] = pngw;
+            dests.add(pngw);
             PngChunkFCTL fctlChunk = pngr.getFctl();
             if (fctlChunk != null) {
-                FileWriter txtDest = new FileWriter(new File(parent, prefix + String.format(formatString, i+1) + ".txt"));
-                BufferedWriter w = new BufferedWriter(txtDest);
-                w.write(String.format("delay=%d/%d", fctlChunk.getDelayNum(), fctlChunk.getDelayDen()));
-                w.close();
+                File txtFile = new File(parent, prefix + String.format(formatString, i + 1) + ".txt");
+                try (BufferedWriter w = new BufferedWriter(new FileWriter(txtFile))) {
+                    w.write(String.format("delay=%d/%d", fctlChunk.getDelayNum(), fctlChunk.getDelayDen()));
+                }
             }
         }
         pngr.end();
-        for(int i = 0; i < numFrames; i++) {
-            dests[i].end();
+        for (PngWriter w : dests) {
+            w.end();
         }
     }
     
@@ -82,7 +84,7 @@ public final class ApngDis {
     public static void main(String[] args) throws Exception {
         System.out.println("APNG Disassembler\n");
         if (args.length == 0) {
-            System.out.println("Usage: " + ApngDis.class.getSimpleName() + " anim.png [name]");
+            System.out.println("Usage: apngdis anim.png [name]");
             System.exit(1);
         }
         File input = new File(args[0]);
