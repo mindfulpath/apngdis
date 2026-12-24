@@ -140,6 +140,9 @@
             <configuration>
               <imageName>apngdis</imageName>
               <mainClass>${main.class}</mainClass>
+              <classpath>
+                <param>${project.build.directory}/apngdis.jar</param>
+              </classpath>
             </configuration>
           </plugin>
         </plugins>
